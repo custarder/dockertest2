@@ -1,6 +1,11 @@
 {% load static %}
+<<<<<<< HEAD
 {% if partial_msg_show %}
     {% include "shared/flash_messages_content.html" with messages=messages only %}
+=======
+{% if show %}
+    {% include "users/shared/messages.html" %}
+>>>>>>> 7c9ef76 (Initial commit)
 {% endif %}
 
 
@@ -11,6 +16,7 @@
       x-data="addressFormControl()"
       novalidate>
     {% csrf_token %}
+<<<<<<< HEAD
     <div class="mb-4">
         {% include "users/shared/address_form_fields.html" %}
     </div>
@@ -20,4 +26,15 @@
     {% endif %}
     
 
+=======
+    {% include "users/shared/address_form_fields.html" %}
+    
+    <button class="border-b-2 cursor-pointer">儲存</button>
+
+    <button hx-post="{% url 'users:address_cancel' user_address_form.instance.id %}"
+    hx-target="#user_address_{{user_address_form.instance.id}}"
+    hx-swap="outerHTML"
+    class="border-b-2 cursor-pointer"
+    type="button">取消</button>
+>>>>>>> 7c9ef76 (Initial commit)
 </form>

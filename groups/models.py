@@ -5,7 +5,6 @@ from django_fsm import FSMField, transition
 from django.db.models import Sum, F
 
 
-
 class Group(models.Model):
     GOAL_CHOICES = [
         ("quantity", "數量目標"),

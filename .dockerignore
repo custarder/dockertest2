@@ -1,0 +1,43 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+env
+pip-log.txt
+
+# Virtual environments
+.venv
+venv/
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+
+# Static files (collected in container)
+staticfiles/
+
+# Media files
+media/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env.local
+.env.production
+
+# Node modules
+node_modules/

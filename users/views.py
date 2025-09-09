@@ -4,17 +4,10 @@ from users.models import User, UserAddress
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-<<<<<<< HEAD
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
 from django.urls import reverse
 from .tokens import email_verification_token_generator
-=======
-from django.contrib.auth.tokens import default_token_generator
-from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
-from django.utils.encoding import force_bytes, force_str
-from django.urls import reverse
->>>>>>> 7c9ef76 (Initial commit)
 from .forms import (
     UserForm,
     UserAddressForm,
@@ -24,21 +17,13 @@ from .forms import (
 )
 from anymail.message import AnymailMessage
 from django.core.exceptions import ValidationError
-<<<<<<< HEAD
 from django.http import HttpResponse
-=======
->>>>>>> 7c9ef76 (Initial commit)
 
 
 def send_verification_mail(request, user, email):
     try:
-<<<<<<< HEAD
         # 製作 token - 使用自定義的 token 生成器
         token = email_verification_token_generator.make_token(user)
-=======
-        # 製作 token
-        token = default_token_generator.make_token(user)
->>>>>>> 7c9ef76 (Initial commit)
         uid = urlsafe_base64_encode(force_bytes(user.pk))
 
         # 製作驗證連結
@@ -82,7 +67,6 @@ def create(request):
 
         # 寄信
         success = send_verification_mail(request, new_user, new_user.email)
-<<<<<<< HEAD
         modal_content = (
             "驗證信已發送，請至您的信箱點擊驗證連結"
             if success
@@ -98,23 +82,6 @@ def create(request):
 
         login(request, new_user)
         return redirect("pages:homepage")
-=======
-        if success:
-            messages.success(
-                request,
-                "驗證信已發送，請至您的信箱點擊驗證連結",
-                extra_tags="verify register",
-            )
-        else:
-            messages.warning(
-                request,
-                "但驗證信發送失敗，請稍後至個人頁面驗證",
-                extra_tags="verify register",
-            )
-
-        login(request, new_user)
-        return redirect("groups:index")
->>>>>>> 7c9ef76 (Initial commit)
 
     except Exception as e:
         print(f"註冊時發生錯誤: {e}")
@@ -173,10 +140,7 @@ def sessions_delete(request):
     return redirect("groups:index")
 
 
-<<<<<<< HEAD
 @require_POST
-=======
->>>>>>> 7c9ef76 (Initial commit)
 @login_required
 def check_email(request):
     # TODO: 個人頁面需要二次驗證
@@ -187,7 +151,6 @@ def check_email(request):
         return redirect("users:profiles")
 
     success = send_verification_mail(request, user, user.email)
-<<<<<<< HEAD
 
     modal_title = (
         "已寄送驗證信，請至您的信箱點擊驗證連結"
@@ -201,20 +164,6 @@ def check_email(request):
         "title": modal_title,
         "img": modal_img,
     }
-=======
-    if success:
-        messages.success(
-            request,
-            "請至您的信箱點擊驗證連結",
-            extra_tags="verify profile",
-        )
-    else:
-        messages.warning(
-            request,
-            "請稍後再試",
-            extra_tags="verify profile",
-        )
->>>>>>> 7c9ef76 (Initial commit)
 
     return redirect("users:profiles")
 
@@ -226,11 +175,7 @@ def verify_email(request, uid, token):
         user = User.objects.get(pk=user_id)
 
         # 檢查 token 是否有效
-<<<<<<< HEAD
         if email_verification_token_generator.check_token(user, token):
-=======
-        if default_token_generator.check_token(user, token):
->>>>>>> 7c9ef76 (Initial commit)
             user.is_verified = True
             user.save()
             login(request, user)
@@ -264,7 +209,6 @@ def profiles(request):
 
     user_address_forms = UserAddressFormSet(queryset=user_addresses)
 
-<<<<<<< HEAD
     # 取出寄信 modal 狀態
     verify_email_modal = request.session.pop("verify_email_modal", None)
     context = {
@@ -276,12 +220,6 @@ def profiles(request):
         request,
         "users/profiles_section.html",
         context,
-=======
-    return render(
-        request,
-        "users/profiles_section.html",
-        {"user_form": user_form, "user_address_forms": user_address_forms},
->>>>>>> 7c9ef76 (Initial commit)
     )
 
 
@@ -298,18 +236,10 @@ def profiles_edit(request):
             updated_form = UserForm(instance=user)
 
             # 儲存成功，返回顯示模式
-<<<<<<< HEAD
             messages.success(request, "用戶資訊更新成功")
             context = {
                 "user_form": updated_form,
                 "partial_msg_show": True,
-=======
-            context = {
-                "user_form": updated_form,
-                "message": "用戶資訊更新成功！",
-                "type": "success",
-                "show": True,
->>>>>>> 7c9ef76 (Initial commit)
             }
             return render(
                 request,
@@ -319,24 +249,11 @@ def profiles_edit(request):
 
         else:
             # 有錯誤，返回編輯模式並顯示錯誤
-<<<<<<< HEAD
 
             return render(
                 request,
                 "users/shared/profiles_edit.html",
                 {"user_form": user_form},
-=======
-            context = {
-                "user_form": user_form,
-                "message": "更新發生錯誤，請稍後再試",
-                "type": "error",
-                "show": True,
-            }
-            return render(
-                request,
-                "users/shared/profiles.html",
-                context,
->>>>>>> 7c9ef76 (Initial commit)
             )
 
     # GET 請求，顯示編輯表單
@@ -375,48 +292,27 @@ def address_edit(request, address_id):
                     )
                     all_address_forms = UserAddressFormSet(queryset=user_addresses)
 
-<<<<<<< HEAD
                     # 使用 Django 內置消息系統
                     messages.success(request, "地址更新成功！")
 
-=======
->>>>>>> 7c9ef76 (Initial commit)
                     # render 包含 OOB
                     return render(
                         request,
                         "users/shared/address_with_oob.html",
                         {
-<<<<<<< HEAD
                             "all_address_forms": all_address_forms,
                             "include_address_list_oob": True,
                             "partial_msg_show": True,
-=======
-                            # "user_address_form": user_address_form,
-                            "all_address_forms": all_address_forms,
-                            "include_address_list_oob": True,
-                            "message": "地址更新成功！",
-                            "type": "success",
-                            "show": True,
->>>>>>> 7c9ef76 (Initial commit)
                         },
                     )
 
                 # 預設沒動，只回更新的地址
                 # 不包含 OOB 更新
-<<<<<<< HEAD
                 messages.success(request, "地址更新成功")
 
                 context = {
                     "user_address_form": user_address_form,
                     "partial_msg_show": True,
-=======
-                context = {
-                    "user_address_form": user_address_form,
-                    "message": "地址更新成功！",
-                    "type": "success",
-                    "show": True,
-                    "include_address_list_oob": False,
->>>>>>> 7c9ef76 (Initial commit)
                 }
                 return render(
                     request,
@@ -425,20 +321,12 @@ def address_edit(request, address_id):
                 )
 
             except ValidationError as e:
-<<<<<<< HEAD
                 messages.error(request, "; ".join(e.messages))
 
                 context = {
                     "user_address_form": user_address_form,
                     "return_edit": True,
                     "partial_msg_show": True,
-=======
-                context = {
-                    "user_address_form": user_address_form,
-                    "message": "; ".join(e.messages),
-                    "type": "error",
-                    "show": True,
->>>>>>> 7c9ef76 (Initial commit)
                 }
                 return render(
                     request,
@@ -450,21 +338,9 @@ def address_edit(request, address_id):
             # 有錯誤，回到編輯模式並顯示錯誤
             context = {
                 "user_address_form": user_address_form,
-<<<<<<< HEAD
                 "return_edit": True,
             }
             return render(request, "users/shared/address_edit.html", context)
-=======
-                # "message": "更新發生錯誤，請稍後再試",
-                # "type": "error",
-                # "show": True,
-            }
-            return render(
-                request,
-                "users/shared/address_edit.html",
-                {"user_address_form": user_address_form},
-            )
->>>>>>> 7c9ef76 (Initial commit)
 
     # GET 請求，顯示編輯頁面
     else:
@@ -472,11 +348,7 @@ def address_edit(request, address_id):
         return render(
             request,
             "users/shared/address_edit.html",
-<<<<<<< HEAD
             {"user_address_form": user_address_form, "first_edit": True},
-=======
-            {"user_address_form": user_address_form},
->>>>>>> 7c9ef76 (Initial commit)
         )
 
 
@@ -489,41 +361,23 @@ def address_delete(request, address_id):
 
     try:
         target_address.delete()
-<<<<<<< HEAD
         messages.success(request, "地址刪除成功！")
 
-=======
->>>>>>> 7c9ef76 (Initial commit)
         user_address_form = UserAddressForm(instance=target_address)
         context = {
             "user_address_form": user_address_form,
             "delete": True,
-<<<<<<< HEAD
             "partial_msg_show": True,
-=======
-            "message": "地址刪除成功！",
-            "type": "success",
-            "show": True,
->>>>>>> 7c9ef76 (Initial commit)
         }
         return render(request, "users/shared/address.html", context)
 
     except ValidationError as e:
-<<<<<<< HEAD
         messages.error(request, "; ".join(e.messages))
 
         user_address_form = UserAddressForm(instance=target_address)
         context = {
             "user_address_form": user_address_form,
             "partial_msg_show": True,
-=======
-        user_address_form = UserAddressForm(instance=target_address)
-        context = {
-            "user_address_form": user_address_form,
-            "message": "; ".join(e.messages),
-            "type": "error",
-            "show": True,
->>>>>>> 7c9ef76 (Initial commit)
         }
         return render(request, "users/shared/address.html", context)
 
@@ -533,7 +387,6 @@ def address_delete(request, address_id):
 def address_create(request):
     user = request.user
 
-<<<<<<< HEAD
     # 從 GET 或 POST 讀 order_id
     # GET 表示從選擇地址頁面要求新增地址空表單
     # POST 表示從選擇地址頁面要求新增地址並導向訂單確認頁
@@ -547,17 +400,11 @@ def address_create(request):
     if request.method == "POST":
         address_form = UserAddressForm(request.POST)
 
-=======
-    # POST 請求，新增地址
-    if request.method == "POST":
-        address_form = UserAddressForm(request.POST)
->>>>>>> 7c9ef76 (Initial commit)
         if address_form.is_valid():
             # 創建新地址
             new_address_form = address_form.save(commit=False)
             new_address_form.user = user
             new_address_form.save()
-<<<<<<< HEAD
 
             # 代表是從選擇地址來的
             if order_id:
@@ -598,33 +445,6 @@ def address_create(request):
                 {
                     "user_address_form": address_form,
                 },
-=======
-            messages.success(request, "新增地址成功")
-
-            # 重新載入地址列表供 OOB 使用
-            user_addresses = UserAddress.objects.filter(user=user).order_by(
-                "-is_default", "-created_at"
-            )
-            user_address_forms = UserAddressFormSet(queryset=user_addresses)
-
-            context = {
-                "user_address_forms": user_address_forms,
-                "message": "地址新增成功！",
-                "type": "success",
-                "show": True,
-                "include_address_list_oob": True,
-            }
-            return render(
-                request,
-                "users/shared/address_create_success.html",
-                context,
-            )
-        else:
-            return render(
-                request,
-                "users/shared/address_create.html",
-                {"user_address_form": address_form},
->>>>>>> 7c9ef76 (Initial commit)
             )
 
     # GET 請求，取得地址空表單
@@ -633,14 +453,10 @@ def address_create(request):
         return render(
             request,
             "users/shared/address_create.html",
-<<<<<<< HEAD
             {
                 "user_address_form": blank_address_form,
                 "order_id": order_id,
             },
-=======
-            {"user_address_form": blank_address_form},
->>>>>>> 7c9ef76 (Initial commit)
         )
 
 
@@ -651,11 +467,7 @@ def address_cancel(request, address_id):
 
     # 代表是取消新增
     if address_id == 0:
-<<<<<<< HEAD
         return HttpResponse("")
-=======
-        return render(request, "users/shared/create_btn.html")
->>>>>>> 7c9ef76 (Initial commit)
     address = get_object_or_404(UserAddress, pk=address_id, user=user)
     user_address_form = UserAddressForm(instance=address)
 
